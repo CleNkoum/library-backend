@@ -51,6 +51,25 @@ app.post("/api/publish", checkSecret, (req, res) => {
     fs.writeFileSync(VERSION_FILE, JSON.stringify(current));
     res.json({ message: "Published", version: current.version });
 });
+// SEARCH BOOKS
+app.get("/api/search", (req, res) => {
+    const q = req.query.q || "";
+
+    db.all(
+        `SELECT rowid, * FROM books
+         WHERE title LIKE ?
+         OR author LIKE ?
+         OR classification LIKE ?`,
+        [`%${q}%`, `%${q}%`, `%${q}%`],
+        (err, rows) => {
+            if (err) {
+                res.status(500).json(err);
+            } else {
+                res.json(rows);
+            }
+        }
+    );
+});
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => console.log("Server running on port " + PORT));
